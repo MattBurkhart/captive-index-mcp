@@ -1,14 +1,19 @@
 # captive-index-mcp
 
-*A draft. The install steps for Claude's apps come later.*
+Answers about US states' captive insurance law and premium taxes, from the State Captive Index's public claims, for Claude or any [MCP](https://modelcontextprotocol.io) client. It has two parts:
 
-It has two parts: the server, and a Claude skill that holds a drafted answer to the index's own sentence check.
+1. **A read-only MCP server** over the index's public state files, pinned at one release. It runs on your own machine, over stdio.
+2. **A Claude skill**, `captive-index-answer-check`, that holds every sentence of a drafted answer to the index's own sentence check before anything is shown.
 
-A small, read-only [MCP](https://modelcontextprotocol.io) server over the State Captive Index's public claims. Connect it to Claude, or to any MCP client, and it answers from the same public state files the index's site serves, pinned at one release.
+## The rule
 
-- **It only reads.** No tool writes a file, and the server never goes online. It runs on your own machine, over stdio.
+**The model reads; code decides.** Claude finds the states and reads the claims through the server, and drafts an answer with a claim id on every sentence. A script, not the model, then decides which sentences may be shown: each must rest on the claims it cites, with no figure, state or comparison the claims don't hold. Claude shows only the sentences that pass, word for word.
+
+The server holds the same line on its own side:
+
+- **It only reads.** No tool writes a file, and the server never goes online.
 - **It checks its data before it starts.** Every file in `data/` is held to its SHA-256 in `data/SHA256SUMS`. If any file is changed, missing or added, the server refuses to start and says which file.
-- **It holds only what the site shows.** The state files are the index's public files, copied byte for byte. `data/SOURCE.json` says where they came from.
+- **It holds only what the site shows.** The state files are the index's public files, copied byte for byte.
 
 ## The tools
 
@@ -29,17 +34,66 @@ Each state's file is also a resource, at `captive-index://states/<name>.json` (f
 
 The server answers MCP clients of both the 2025-11-25 and the 2026-07-28 protocol revisions, through the official TypeScript SDK.
 
-## Running it
+## The skill
 
-It needs Node.js (the version in `server/package.json`'s `engines`, which the read-only test sets: see below) and, for the tests and the skill, Python 3.
+`skill/captive-index-answer-check/` is a Claude skill:
+
+- `SKILL.md` gives Claude the steps: find the states, read every claim, draft with a claim id on every sentence, run the check, and show only what passes.
+- `scripts/check.py` runs the check. It needs Python 3 and nothing else. The check itself is the index's own, copied into `scripts/ask/` byte for byte and held by SHA-256, and it runs against the skill's own copy of the pinned state files (`assets/states/`, the same bytes as `data/`). If any of those files differs, the script refuses to run.
+- `references/the_checks.md` gives every check in plain words.
+
+The check for barred names needs a list. The index's own list is private and isn't here, so by default that check runs with no list, and the output says so. You may pass a list of your own, as SHA-256 hashes.
+
+## Install
+
+You need Node.js, at the version `server/package.json`'s `engines` names, and Python 3 for the skill. First get this folder and install the server's packages (the one time anything is downloaded):
 
 ```bash
-cd server
+cd captive-index-mcp/server
 npm ci
-npm start
 ```
 
-`npm start` runs the server over stdio. An MCP client starts it with the command `node <this folder>/server/src/main.ts`.
+In the steps below, `/absolute/path/to/captive-index-mcp` stands for where this folder is on your machine.
+
+### Claude Desktop
+
+Claude Desktop runs the server itself. In Claude Desktop, open **Settings**, then **Developer**, then **Edit Config**, which opens `claude_desktop_config.json` (on macOS in `~/Library/Application Support/Claude/`, on Windows in `%APPDATA%\Claude\`). Add the server:
+
+```json
+{
+  "mcpServers": {
+    "captive-index": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/captive-index-mcp/server/src/main.ts"]
+    }
+  }
+}
+```
+
+Give `node` by its full path (`which node` prints it on macOS and Linux), since an app started from the Dock may not see your shell's path, and check that it is the version `engines` names. If the file already has other servers, add `captive-index` beside them. Then quit Claude Desktop completely and open it again.
+
+This gives Claude Desktop the four tools. The skill is for Claude Code (below): its script runs on your machine, next to the server.
+
+### Claude Code
+
+Add the server (the `--` separates Claude Code's own options from the command that starts the server):
+
+```bash
+claude mcp add --scope user captive-index -- node /absolute/path/to/captive-index-mcp/server/src/main.ts
+```
+
+`--scope user` makes it available in every project; leave it out to add it to the current project only. `claude mcp list` should then show `captive-index` as connected.
+
+Add the skill by copying its folder into a skills folder, for yourself (`~/.claude/skills/`) or for one project (`.claude/skills/` inside it):
+
+```bash
+mkdir -p ~/.claude/skills
+cp -R /absolute/path/to/captive-index-mcp/skill/captive-index-answer-check ~/.claude/skills/
+```
+
+In Claude Code, `/skills` should then list `captive-index-answer-check`. If it doesn't, run `/reload-skills`.
+
+`docs/demo.md` is a short demo: three questions, what to type and what should be seen.
 
 ## The tests
 
@@ -48,6 +102,7 @@ cd server
 npm test
 npm run skill
 npm run scan
+npm run docs
 ```
 
 - **The data:** every tool's output, for every state and every claim, against the files, field by field; and the check at start, which refuses a changed, missing or extra file.
@@ -56,19 +111,21 @@ npm run scan
 - **Read-only:** the server runs in a read-only copy of this folder, under Node's permission model with no write and no network allowed (and, on macOS, inside `sandbox-exec` as well). Every tool must still answer for every state and claim, and no file may change. The test first proves the block: it listens on a loopback port of its own, shows a script outside the block can reach it, and shows the same script inside is denied by Node. Node's permission model blocks the network only from the version `engines` names; on an older Node.js the test fails and says why. It is never skipped.
 - **The skill:** every one of the check's fixtures, through the skill's script and through the copied check directly, gives the same verdict, and both equal what Ask's own files give (`skill/tests/expected.json`). Without a list, the output says the public-text check had no list; with the made-up list, a planted word is withheld.
 - **The scan:** no file holds a working-record label, a working paper's name, an account identifier, or a word from the barred list. The list in `tools/barred_example.json` is made up, and holds hashes only. The real list is private and is checked outside this repository.
+- **The documents:** the demo's questions are made-up public questions, and each sample draft in it gets, from the skill's script, the result the demo says. This README's install blocks, tool table and data date match the code and the files, and the GitHub workflow runs every suite on Linux with Node.js 26.
 
-No test makes a network call or calls a model.
+No test makes a network call or calls a model. `.github/workflows/test.yml` runs them all on GitHub at every push.
 
-## The skill
+## What it doesn't prove
 
-`skill/captive-index-answer-check/` is a Claude skill. Claude finds the states and reads the claims through the server, drafts an answer with a claim id on every sentence, and runs `scripts/check.py`. The script holds each sentence to the index's own check, which is copied into `scripts/ask/` byte for byte and held by SHA-256, against the same pinned state files (`assets/states/`). Claude shows only the sentences that pass. `SKILL.md` has the steps, and `references/the_checks.md` gives every check in plain words, with what they don't prove.
+- **That an answer is right.** A sentence that passes the check is held to the claims it cites. The check doesn't prove the cited claim is the one the question needs, or that the answer leaves nothing out.
+- **That the index is current.** The data is pinned at one release, and replaced by hand with each release. The links go to the live site, which may since have changed.
+- **Anything about barred names without a list.** With no list, nothing is checked for them.
+- **That the server passes the official MCP conformance suite.** The suite tests servers over HTTP; this server speaks stdio only, so it hasn't been run against it. The protocol test above covers both revisions over stdio.
+- **Legal or tax advice.** It isn't any. It reports what the index's public claims say, as read on the dates they show.
 
-The check for barred names needs a list. The index's own list is private and isn't here, so by default that check runs with no list, and the output says so. You may pass a list of your own, as SHA-256 hashes.
+## The data
 
-## What it doesn't do
-
-- It doesn't say whether a claim answers a question. It returns what the index holds; reading it is the model's job.
-- It doesn't update itself. The state files are pinned, and replaced by hand with each release.
+The state files are the State Captive Index's public files for 50 states and the District of Columbia, dated 2026-12-16. They are copied byte for byte from the public baseline repository `index-retrieval-baseline-public`, at its tag `v1.1.0`, which pins them as the index's Ask page does. `data/SOURCE.json` records where they came from and their hashes, and `SOURCES.json` records every file this repository copied, with its source and SHA-256.
 
 ## The folders
 
@@ -76,9 +133,10 @@ The check for barred names needs a list. The index's own list is private and isn
 - `data/`: the index's public state files, their source record and `SHA256SUMS`.
 - `reference/`: Ask's state finder in Python, and the made-up public questions, for the finder's test only.
 - `skill/`: the skill, and its tests with the check's fixtures.
-- `tools/`: the scan and its test.
+- `docs/`: the demo.
+- `tools/`: the scan, and the tests of the scan and of these documents.
 - `SOURCES.json`: where every copied file came from, with its SHA-256.
 
 ## License
 
-The code is MIT. The data's terms are set when the index is released.
+The code is MIT (see `LICENSE`). The data's terms are set when the index is released.

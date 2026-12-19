@@ -1,0 +1,200 @@
+"""Tests of the repository's documents and its GitHub workflow: they must say what the code and the files do.
+
+- docs/demo.md: each question is one of the made-up public questions, with the states recorded for it; each sample
+  draft, run through the skill's script, gets the result the demo quotes; and the question it can't answer touches
+  nothing in its state's file.
+- README.md: its sections; its tool table against the server's tools; its Claude Desktop and Claude Code blocks
+  against the server's entry point and the skill's folder; its data date and states against the files; the license.
+- .github/workflows/test.yml: every job on Linux, Node.js 26, every suite run, no step allowed to fail quietly.
+
+The workflow runs only on GitHub; here its text is checked, not its run.
+Run with: python3 -I -B -m unittest discover -s tools -p "test_docs.py"
+"""
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+REPO = Path(__file__).resolve().parent.parent
+README = (REPO / "README.md").read_text(encoding="utf-8")
+DEMO = (REPO / "docs" / "demo.md").read_text(encoding="utf-8")
+WORKFLOW = (REPO / ".github" / "workflows" / "test.yml").read_text(encoding="utf-8")
+SKILL = REPO / "skill" / "captive-index-answer-check"
+CHECK = SKILL / "scripts" / "check.py"
+MAIN = "server/src/main.ts"
+PUBLIC = {q["question"]: q["states"] for q in
+          json.loads((REPO / "reference" / "public_questions.json").read_text(encoding="utf-8"))["questions"]}
+REASONS = {"no_claim", "unknown_claim", "address", "figure", "not_settled", "two_states", "unnamed_state",
+           "comparing", "barred", "label", "length", "reach_subject"}
+
+
+def run_check(draft):
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "draft.json"
+        p.write_text(json.dumps(draft), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", "-B", str(CHECK), str(p)], capture_output=True, text=True)
+    return r.returncode, json.loads(r.stdout)
+
+
+def sections(text, heading):
+    """The parts of a markdown text under each `## <heading>...` heading, by their heading's line."""
+    parts = re.split(rf"^## ({re.escape(heading)}.*)$", text, flags=re.M)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
+def code_blocks(text, lang):
+    return re.findall(rf"^```{lang}\n(.*?)^```$", text, flags=re.M | re.S)
+
+
+class TheDemo(unittest.TestCase):
+    QUESTIONS = sections(DEMO, "Question ")
+
+    def test_three_questions_one_state_two_states_and_one_it_cant_answer(self):
+        self.assertEqual([h.split(": ", 1)[1] for h in self.QUESTIONS],
+                         ["one state", "two states", "one the index can't answer"], "the demo's three questions")
+
+    def test_each_question_is_a_made_up_public_question(self):
+        for heading, body in self.QUESTIONS.items():
+            asked = re.findall(r"^> (.+)$", body, flags=re.M)
+            self.assertEqual(len(asked), 1, f"{heading}: not one question to type")
+            self.assertIn(asked[0], PUBLIC, f"{heading}: not one of the made-up public questions")
+            draft = json.loads(code_blocks(body, "json")[0])
+            self.assertEqual(draft["question"], asked[0], f"{heading}: its draft is for another question")
+            self.assertEqual(sorted(draft["states"]), PUBLIC[asked[0]], f"{heading}: not the states recorded for it")
+        counts = [len(PUBLIC[re.findall(r"^> (.+)$", b, flags=re.M)[0]]) for b in self.QUESTIONS.values()]
+        self.assertEqual(counts[:2], [1, 2], "the first two questions are not about one state and two")
+
+    def test_each_sample_draft_gets_the_result_the_demo_quotes(self):
+        for heading, body in self.QUESTIONS.items():
+            blocks = code_blocks(body, "json")
+            self.assertEqual(len(blocks), 1, f"demo {heading}: not one sample draft")
+            code, out = run_check(json.loads(blocks[0]))
+            self.assertEqual(code, 0, f"demo {heading}: the skill's script refused its draft: {out.get('refused')}")
+            said = re.findall(r"^The check says: `(.+?)`\.$", body, flags=re.M)
+            self.assertEqual(said, [out["summary"]], f"demo {heading}: the demo says {said}; the check says {out['summary']}")
+            line = re.findall(r"^Dropped for: (.+)\.$", body, flags=re.M)
+            said_reasons = set(re.findall(r"`(\w+)`", line[0])) if line else set()
+            self.assertLessEqual(said_reasons, REASONS, f"demo {heading}: names a reason the check doesn't have")
+            got = {r for d in out["dropped"] for r in d["reasons"]}
+            self.assertEqual(said_reasons, got,
+                             f"demo {heading}: the demo says dropped for {sorted(said_reasons)}; the check says {sorted(got)}")
+
+    def test_the_question_it_cant_answer_touches_nothing_in_its_states_file(self):
+        body = self.QUESTIONS["Question 3: one the index can't answer"]
+        (code,) = PUBLIC[re.findall(r"^> (.+)$", body, flags=re.M)[0]]
+        name = {"MT": "montana"}[code]
+        text = (REPO / "data" / f"{name}.json").read_text(encoding="utf-8").lower()
+        for word in ("speed", "interstate", "miles per hour"):
+            self.assertNotIn(word, text, f"the index's file for {code} holds '{word}', so the demo's third question may be answerable")
+
+
+class TheReadme(unittest.TestCase):
+    def test_its_sections(self):
+        heads = re.findall(r"^## (.+)$", README, flags=re.M)
+        for h in ["The rule", "The tools", "The skill", "Install", "The tests", "What it doesn't prove", "The data", "License"]:
+            self.assertIn(h, heads, f"README has no section '{h}'")
+
+    def test_its_tool_table_is_the_servers_tools(self):
+        src = (REPO / "server" / "src" / "server.ts").read_text(encoding="utf-8")
+        tools = re.findall(r"'(\w+)'", re.search(r"TOOL_NAMES = \[(.*?)\]", src).group(1))
+        table = re.findall(r"^\| `(\w+)` \|", sections(README, "The tools")["The tools"], flags=re.M)
+        for t in tools:
+            self.assertIn(t, table, f"README's tool table lacks {t}")
+        self.assertEqual(table, tools, f"README's tool table is {table}; the server's tools are {tools}")
+
+    def test_the_claude_desktop_block(self):
+        part = README.split("### Claude Desktop", 1)[1].split("### ", 1)[0]
+        blocks = code_blocks(part, "json")
+        self.assertEqual(len(blocks), 1, "Claude Desktop: not one config block")
+        try:
+            cfg = json.loads(blocks[0])
+        except ValueError as e:
+            self.fail(f"Claude Desktop: the config block is not JSON ({e})")
+        servers = cfg.get("mcpServers", {})
+        self.assertEqual(list(servers), ["captive-index"], "Claude Desktop: not the one server")
+        s = servers["captive-index"]
+        self.assertEqual(set(s), {"command", "args"}, "Claude Desktop: the server's keys")
+        self.assertTrue(s["command"].startswith("/") and s["command"].endswith("/node"), "Claude Desktop: node by its full path")
+        self.assertEqual(len(s["args"]), 1, "Claude Desktop: one argument")
+        self.assertTrue(s["args"][0].endswith("/captive-index-mcp/" + MAIN), "Claude Desktop: not the server's entry point")
+        self.assertTrue((REPO / MAIN).is_file(), f"{MAIN} is missing")
+
+    def test_the_claude_code_blocks(self):
+        part = README.split("### Claude Code", 1)[1].split("\n## ", 1)[0]
+        lines = [l for b in code_blocks(part, "bash") for l in b.splitlines()]
+        add = [l for l in lines if l.startswith("claude mcp add")]
+        self.assertEqual(len(add), 1, "claude mcp add: not one line")
+        self.assertRegex(add[0], r"^claude mcp add --scope user captive-index -- node \S+$",
+                         "claude mcp add: the line must name the server, then ' -- ', then the command")
+        self.assertTrue(add[0].endswith("/captive-index-mcp/" + MAIN), "claude mcp add: not the server's entry point")
+        cp = [l for l in lines if l.startswith("cp -R ")]
+        self.assertEqual(len(cp), 1, "the skill: not one copy line")
+        src = cp[0].split()[2]
+        self.assertTrue(src.endswith("/captive-index-mcp/skill/" + SKILL.name), "the skill: not the skill's folder")
+        self.assertTrue(cp[0].endswith(" ~/.claude/skills/"), "the skill: not copied into a skills folder")
+        self.assertTrue((SKILL / "SKILL.md").is_file(), "the skill's SKILL.md is missing")
+        self.assertIn(f"`/skills` should then list `{SKILL.name}`", part, "the skill: the README doesn't say how to see it")
+
+    def test_the_npm_scripts_it_names_exist(self):
+        scripts = json.loads((REPO / "server" / "package.json").read_text(encoding="utf-8"))["scripts"]
+        tests = code_blocks(sections(README, "The tests")["The tests"], "bash")[0].split()
+        for name in [tests[i + 2] for i, w in enumerate(tests) if w == "npm" and tests[i + 1] == "run"]:
+            self.assertIn(name, scripts, f"README names `npm run {name}`, which package.json lacks")
+
+    def test_its_data_date_and_states_are_the_files(self):
+        files = sorted(p for p in (REPO / "data").glob("*.json") if p.name != "SOURCE.json")
+        dates = {json.loads(p.read_text(encoding="utf-8"))["meta"]["date"] for p in files}
+        said = re.findall(r"dated (\d{4}-\d{2}-\d{2})", README)
+        self.assertEqual(len(dates), 1, f"the files have {len(dates)} dates")
+        self.assertEqual(said, sorted(dates), f"README's data date is {said}; the files' is {sorted(dates)}")
+        names = [p.stem for p in files]
+        self.assertEqual(len(names), 51, "not 51 state files")
+        self.assertIn("district-of-columbia", names)
+        self.assertIn("for 50 states and the District of Columbia", README, "README's count of states")
+
+    def test_the_license(self):
+        lic = REPO / "LICENSE"
+        self.assertTrue(lic.is_file(), "LICENSE is missing")
+        self.assertTrue(lic.read_text(encoding="utf-8").startswith("MIT License\n"), "LICENSE is not the MIT license")
+        self.assertIn("The code is MIT (see `LICENSE`).", README, "README doesn't name the LICENSE")
+        self.assertIn("The data's terms are set when the index is released.", README, "README: the data's terms")
+
+
+class TheWorkflow(unittest.TestCase):
+    def test_every_job_runs_on_linux(self):
+        runners = re.findall(r"^\s+runs-on:\s*(\S+)", WORKFLOW, flags=re.M)
+        self.assertEqual(len(runners), 2, "the workflow does not have its two jobs")
+        for r in runners:
+            self.assertTrue(r.startswith("ubuntu-"), f"a job runs on {r}, not Linux")
+
+    def test_nodejs_26(self):
+        self.assertEqual(re.findall(r"node-version:\s*'?([\w.]+)'?", WORKFLOW), ["26"], "the workflow must run the server on Node.js 26")
+
+    def test_every_suite_is_run(self):
+        steps = re.findall(r"^\s+run:\s*(.+)$", WORKFLOW, flags=re.M)
+        want = {
+            "npm ci": "npm ci",
+            "npm run typecheck": "npm run typecheck",
+            "npm test": "npm test",
+            "the skill's tests": 'python -I -B -m unittest discover -s skill/tests -p "test_*.py" -v',
+            "the scan": "python -I -B tools/scan.py",
+            "the scan's tests": 'python -I -B -m unittest discover -s tools -p "test_scan.py" -v',
+            "the documents' tests": 'python -I -B -m unittest discover -s tools -p "test_docs.py" -v',
+        }
+        for what, cmd in want.items():
+            self.assertIn(cmd, steps, f"the workflow does not run {what} ({cmd})")
+        self.assertIn("working-directory: server", WORKFLOW, "the npm steps must run in server/")
+
+    def test_no_step_may_fail_quietly_and_it_holds_no_secret(self):
+        self.assertNotIn("continue-on-error", WORKFLOW, "the workflow lets a step fail quietly (continue-on-error)")
+        self.assertNotRegex(WORKFLOW, r"\|\|\s*true", "the workflow lets a step fail quietly (|| true)")
+        self.assertNotIn("secrets.", WORKFLOW, "the workflow uses a secret")
+        self.assertRegex(WORKFLOW, r"(?m)^permissions:\n\s+contents: read$", "the workflow's permissions are not read-only")
+
+
+if __name__ == "__main__":
+    unittest.main()
