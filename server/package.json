@@ -6,13 +6,14 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=25.0.0"
   },
   "scripts": {
     "start": "node src/main.ts",
     "typecheck": "tsc -p .",
     "test": "node --test \"test/*.test.ts\"",
-    "scan": "python3 -I -B ../tools/scan.py && python3 -I -B -m unittest discover -s ../tools -p \"test_*.py\""
+    "scan": "python3 -I -B ../tools/scan.py && python3 -I -B -m unittest discover -s ../tools -p \"test_*.py\"",
+    "skill": "python3 -I -B -m unittest discover -s ../skill/tests -p \"test_*.py\""
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0",

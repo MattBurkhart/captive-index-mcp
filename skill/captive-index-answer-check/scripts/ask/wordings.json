@@ -1,0 +1,108 @@
+{
+ "wordings": {
+  "not_settled": [
+   "not settled",
+   "unsettled",
+   "not been settled",
+   "not yet settled",
+   "isn't settled",
+   "is not settled",
+   "not resolved",
+   "unresolved"
+  ],
+  "none_found": [
+   "none found",
+   "found none",
+   "found no",
+   "did not find",
+   "didn't find",
+   "no record of",
+   "not found",
+   "nothing was found",
+   "none was found"
+  ],
+  "open": [
+   "open",
+   "not confirmed",
+   "not yet confirmed",
+   "not been confirmed",
+   "unconfirmed",
+   "not yet known",
+   "not known",
+   "pending",
+   "unresolved"
+  ],
+  "not_addressed": [
+   "not addressed",
+   "isn't addressed",
+   "is not addressed",
+   "does not address",
+   "doesn't address",
+   "not covered",
+   "does not cover",
+   "doesn't cover"
+  ],
+  "left_out": [
+   "left out",
+   "not given",
+   "does not give",
+   "doesn't give",
+   "not stated",
+   "not quoted",
+   "until it is quoted",
+   "omitted",
+   "not included"
+  ],
+  "doubted": [
+   "doubt",
+   "doubts",
+   "doubted",
+   "open",
+   "not settled",
+   "uncertain",
+   "questioned"
+  ]
+ },
+ "wordings_not": {
+  "doubted": [
+   "no doubt",
+   "without doubt",
+   "not in doubt",
+   "beyond doubt"
+  ]
+ },
+ "comparing_words": [
+  "cheaper",
+  "cheapest",
+  "costlier",
+  "less costly",
+  "more costly",
+  "more expensive",
+  "less expensive",
+  "lower",
+  "lowest",
+  "higher",
+  "highest",
+  "below",
+  "above",
+  "better",
+  "best",
+  "worse",
+  "worst",
+  "more than",
+  "less than",
+  "greater than",
+  "fewer than",
+  "smaller",
+  "larger",
+  "same as",
+  "similar to",
+  "unlike",
+  "whereas",
+  "compared with",
+  "compared to",
+  "of the two",
+  "versus",
+  "vs"
+ ]
+}

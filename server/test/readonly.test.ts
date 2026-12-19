@@ -2,12 +2,18 @@
 // every state and claim, and nothing is written.
 //
 // The block is Node's permission model (--permission, which allows reading the copy and nothing else: no write,
-// no network, no child process). On macOS the server also runs inside sandbox-exec, which denies every network
-// operation and every file write. The test first proves the block holds, with a script that tries to write and
-// to connect.
+// no network, no child process). Its network block needs Node.js 25 or later (--allow-net came in 25.0.0); on an
+// older Node.js this test fails and says so, and is never skipped. On macOS the server also runs inside
+// sandbox-exec, as a second layer that denies every network operation and every file write. Linux has no
+// sandbox-exec, so there Node's permission model is the block, and the test proves it the same way.
+//
+// The proof: the test listens on a loopback port of its own, shows that a script outside the block can connect
+// to it, then shows that the same script inside the block is denied by Node (ERR_ACCESS_DENIED). A port with
+// nothing listening proves nothing, since its refusal (ECONNREFUSED) looks like a block.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { createServer, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -15,6 +21,8 @@ import { call, connect, MODERN, REPO, REVISIONS, sha256, stateFiles } from './he
 
 const SANDBOX = '/usr/bin/sandbox-exec';
 const useSandbox = process.platform === 'darwin' && existsSync(SANDBOX);
+/** The flag Node's permission model needs to allow the network; a Node.js without it cannot block the network. */
+const NET_FLAG = '--allow-net';
 
 let root = '';
 let copy = '';
@@ -65,21 +73,48 @@ describe('read-only, with the network blocked', () => {
     }
   });
 
-  test('the block holds: a script inside it can neither write nor connect', (t) => {
-    const probe = `
+  test(`this Node.js can block the network (it has ${NET_FLAG}: Node.js 25 or later)`, () => {
+    assert.ok(
+      process.allowedNodeEnvironmentFlags.has(NET_FLAG),
+      `Node.js ${process.version} has no ${NET_FLAG}, so its permission model cannot block the network: the ` +
+        `read-only test needs Node.js 25 or later (see engines in package.json). It fails rather than skip.`,
+    );
+  });
+
+  test('the block holds: a script inside it can neither write nor connect, to a port that is listening', async (t) => {
+    // A port of the test's own, on loopback, so a refusal cannot come from an empty port.
+    const listener: Server = createServer((sock) => sock.destroy());
+    await new Promise<void>((res) => listener.listen(0, '127.0.0.1', res));
+    const port = (listener.address() as { port: number }).port;
+    const probe = (target: string) => `
       const fs = require('node:fs'), net = require('node:net');
       let wrote = 'no', connected = 'no';
-      try { fs.writeFileSync(${JSON.stringify(join(copy, 'probe.txt'))}, 'x'); wrote = 'yes'; } catch (e) { wrote = 'no: ' + e.code; }
-      const s = (() => { try { return net.connect(9, '127.0.0.1'); } catch (e) { connected = 'no: ' + e.code; return null; } })();
+      try { fs.writeFileSync(${JSON.stringify(target)}, 'x'); wrote = 'yes'; } catch (e) { wrote = 'no: ' + e.code; }
+      const s = (() => { try { return net.connect(${port}, '127.0.0.1'); } catch (e) { connected = 'no: ' + e.code; return null; } })();
       const done = () => { console.log(JSON.stringify({ wrote, connected })); process.exit(0); };
-      if (s) { s.on('connect', () => { connected = 'yes'; done(); }); s.on('error', (e) => { connected = 'no: ' + e.code; done(); }); } else done();
+      if (s) { s.on('connect', () => { connected = 'yes'; s.destroy(); done(); }); s.on('error', (e) => { connected = 'no: ' + e.code; done(); }); } else done();
     `;
-    const cmd = blocked(['-e', probe]);
-    const r = spawnSync(cmd.command, cmd.args, { encoding: 'utf8' });
-    const out = JSON.parse(r.stdout.trim().split('\n').pop() || '{}');
-    assert.match(out.wrote ?? '', /^no: ERR_ACCESS_DENIED/, `the read-only block let a write through: ${r.stdout}${r.stderr}`);
-    assert.match(out.connected ?? '', /^no: ERR_ACCESS_DENIED/, `the network block let a connection through: ${r.stdout}${r.stderr}`);
-    t.diagnostic(`inside the block: write ${out.wrote}; connect ${out.connected}; sandbox-exec ${useSandbox ? 'used' : 'not available'}`);
+    const run = (cmd: { command: string; args: string[] }) => {
+      const r = spawnSync(cmd.command, cmd.args, { encoding: 'utf8' });
+      return { out: JSON.parse(r.stdout.trim().split('\n').pop() || '{}'), raw: `${r.stdout}${r.stderr}` };
+    };
+    try {
+      // Outside the block, the same script reaches the port: so the port is open, and a refusal inside is the block.
+      const outside = run({ command: process.execPath, args: ['-e', probe('/dev/null')] });
+      assert.equal(outside.out.connected, 'yes', `the probe's port is not reachable from outside the block, so the test proves nothing: ${outside.raw}`);
+      const inside = run(blocked(['-e', probe(join(copy, 'probe.txt'))]));
+      assert.notEqual(inside.out.wrote, 'yes', `the read-only block let a write through: ${inside.raw}`);
+      assert.match(inside.out.wrote ?? '', /^no: ERR_ACCESS_DENIED/, `the write was not stopped by Node's permission model: ${inside.raw}`);
+      assert.notEqual(inside.out.connected, 'yes', `the network block let a connection through: ${inside.raw}`);
+      assert.match(inside.out.connected ?? '', /^no: ERR_ACCESS_DENIED/, `the connection was not stopped by Node's permission model: ${inside.raw}`);
+      t.diagnostic(
+        `${process.platform}, Node.js ${process.version}: outside the block, connect ${outside.out.connected}; inside: ` +
+          `write ${inside.out.wrote}; connect ${inside.out.connected}; layers: Node's permission model` +
+          `${useSandbox ? ' and sandbox-exec' : ' (sandbox-exec not available on this platform)'}`,
+      );
+    } finally {
+      listener.close();
+    }
   });
 
   for (const revision of REVISIONS) {

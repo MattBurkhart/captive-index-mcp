@@ -13,12 +13,26 @@ export const TOOL_NAMES = ['list_states', 'get_state', 'get_claim', 'find_states
 /** The address of a state's file, as a resource. */
 export const resourceUri = (s: State) => `captive-index://states/${s.slug}.json`;
 
+/** The index's public site. */
+export const SITE = 'https://captiveindex.realtech.one';
+
+/** A claim's link on its state's page: the page is named for the state's file, the anchor is the id in lower case. */
+export const claimLink = (s: State, id: string) => `${SITE}/${s.slug}/#${id.toLowerCase()}`;
+
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
-const KEYS =
-  'Each claim is as the public state file holds it, with its short keys: id; kind; v, the value; t, the tier, ' +
-  'as a place in `tiers` counted from 0, or null; grade; read, the date the source was read; ns, true where the index marks the point ' +
-  'not settled; src, the ids of its sources. Other keys vary by kind.';
+/** The key to a claim's short keys, as the index's own builder writes them. */
+export const KEYS =
+  'Each claim is as the public state file holds it, with its short keys: id; kind; v, the value; grade; read, ' +
+  'the date the source was read; src, the ids of its sources. ' +
+  't is the claim\'s tier: its place in `tiers`, counted from 0, or null when the claim has none. ' +
+  'ns is the not-settled flag: true when the index marks the claim not settled; say so when citing it. ' +
+  'Other keys vary by kind.';
+
+/** What the links are. */
+export const LINKS =
+  "Each claim's link goes to its place on the index's live site, which follows later releases; this server's " +
+  'data is pinned at one release, so the page may since have changed.';
 
 function ok(value: Record<string, unknown>): CallToolResult {
   return { content: [{ type: 'text', text: JSON.stringify(value, null, 1) }], structuredContent: value };
@@ -66,7 +80,7 @@ export function createServer(index: Index): McpServer {
       title: "Get a state's claims",
       description:
         "Gets every claim the index holds for one state, in the order of the state's page, with the sources " +
-        'they cite and the key to the tiers. ' + KEYS,
+        "they cite, the key to the tiers, and each claim's link (in `links`, by id). " + KEYS + ' ' + LINKS,
       inputSchema: z.object({
         state: z.string().describe('The state: its two-letter code (such as OH), or its name (such as Ohio).'),
       }),
@@ -88,6 +102,7 @@ export function createServer(index: Index): McpServer {
         sources: p.sources,
         tiers: s.doc.meta.tiers,
         kinds: s.doc.meta.kn,
+        links: Object.fromEntries(p.claims.map((id) => [id, claimLink(s, id)])),
         resource: resourceUri(s),
       });
     },
@@ -97,7 +112,8 @@ export function createServer(index: Index): McpServer {
     'get_claim',
     {
       title: 'Get one claim',
-      description: 'Gets one claim by its id (such as OH-DOM), with its state and the sources it cites. ' + KEYS,
+      description:
+        'Gets one claim by its id (such as OH-DOM), with its state, the sources it cites and its link. ' + KEYS + ' ' + LINKS,
       inputSchema: z.object({
         id: z.string().describe("The claim's id, such as OH-DOM. Ids are listed by get_state."),
       }),
@@ -114,6 +130,7 @@ export function createServer(index: Index): McpServer {
         state: brief(s),
         data_date: s.doc.meta.date,
         claim,
+        link: claimLink(s, realId),
         sources: sourcesOf(s, claim),
         tiers: s.doc.meta.tiers,
       });

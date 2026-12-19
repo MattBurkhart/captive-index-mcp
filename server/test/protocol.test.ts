@@ -52,6 +52,13 @@ for (const revision of REVISIONS) {
         assert.equal(t.annotations?.openWorldHint, false, `${t.name} is not marked closed-world`);
         assert.ok((t.description ?? '').length > 40, `${t.name} has no plain description`);
       }
+      // The key to t and ns, and what the links are (rulings of the owner), in each tool that returns claims.
+      for (const name of ['get_state', 'get_claim']) {
+        const d = tools.find((t) => t.name === name)?.description ?? '';
+        assert.match(d, /\bt is the claim's tier: its place in `tiers`, counted from 0, or null when the claim has none\./, `${name} description: no key to t`);
+        assert.match(d, /\bns is the not-settled flag: true when the index marks the claim not settled/, `${name} description: no key to ns`);
+        assert.match(d, /live site, which follows later releases/, `${name} description: does not say the links go to the live site`);
+      }
     });
 
     test('every tool answers', async () => {

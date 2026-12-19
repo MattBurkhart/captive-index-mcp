@@ -1,0 +1,111 @@
+{
+ "what": "What Ask's own modules make of each fixture's two sentences, at the commit named: every reason, with its detail. Made from Ask's files, not from the copies.",
+ "ask_commit": "ecaba9e8aac9ca92a8665989e550b73e83098865",
+ "results": {
+  "no_claim": {
+   "fails": {
+    "no_claim": true
+   },
+   "passes": {}
+  },
+  "unknown_claim": {
+   "fails": {
+    "unknown_claim": [
+     "VT-NOSUCH"
+    ]
+   },
+   "passes": {}
+  },
+  "claim_not_retrieved": {
+   "fails": {
+    "unknown_claim": [
+     "VT-HOME"
+    ]
+   },
+   "passes": {}
+  },
+  "address": {
+   "fails": {
+    "address": true
+   },
+   "passes": {}
+  },
+  "figure": {
+   "fails": {
+    "figure": [
+     "3%"
+    ]
+   },
+   "passes": {}
+  },
+  "not_settled": {
+   "fails": {
+    "not_settled": [
+     "VA-DIRECTRATE"
+    ]
+   },
+   "passes": {}
+  },
+  "two_states": {
+   "fails": {
+    "two_states": [
+     "NH",
+     "VT"
+    ]
+   },
+   "passes": {}
+  },
+  "unnamed_state": {
+   "fails": {
+    "unnamed_state": [
+     "TX"
+    ]
+   },
+   "passes": {}
+  },
+  "comparing": {
+   "fails": {
+    "comparing": [
+     "lower"
+    ]
+   },
+   "passes": {}
+  },
+  "barred": {
+   "fails": {
+    "barred": [
+     "1127984b6b2a"
+    ]
+   },
+   "passes": {}
+  },
+  "label": {
+   "fails": {
+    "label": [
+     "VT-DOM"
+    ]
+   },
+   "passes": {}
+  },
+  "length_of_a_sentence": {
+   "fails": {
+    "length": true
+   },
+   "passes": {}
+  },
+  "length_of_an_answer": {
+   "fails": {
+    "length": true
+   },
+   "passes": {}
+  },
+  "reach_subject": {
+   "fails": {
+    "reach_subject": [
+     "VT-REACH"
+    ]
+   },
+   "passes": {}
+  }
+ }
+}

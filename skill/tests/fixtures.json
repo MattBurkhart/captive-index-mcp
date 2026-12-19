@@ -1,0 +1,407 @@
+{
+ "what": "Fixtures for Ask's sentence check, written in this repository from the index's public claims: for each reason, a sentence that fails for that reason alone and its nearest twin that passes. None is from Ask's repository or its test set. The barred fixture's word is made up.",
+ "count": 14,
+ "fixtures": [
+  {
+   "id": "no_claim",
+   "reason": "no_claim",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Vermont law allows a captive to be formed in the state.",
+    "claims": []
+   },
+   "passes": {
+    "text": "Vermont law allows a captive to be formed in the state.",
+    "claims": [
+     "VT-DOM"
+    ]
+   }
+  },
+  {
+   "id": "unknown_claim",
+   "reason": "unknown_claim",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Vermont law allows a captive to be formed in the state.",
+    "claims": [
+     "VT-DOM",
+     "VT-NOSUCH"
+    ]
+   },
+   "passes": {
+    "text": "Vermont law allows a captive to be formed in the state.",
+    "claims": [
+     "VT-DOM"
+    ]
+   }
+  },
+  {
+   "id": "claim_not_retrieved",
+   "reason": "unknown_claim",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": [
+    "VT-DOM",
+    "VT-REACH"
+   ],
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "In Vermont the tax reaches only insurers not licensed in the state.",
+    "claims": [
+     "VT-HOME"
+    ]
+   },
+   "passes": {
+    "text": "In Vermont the tax reaches only insurers not licensed in the state.",
+    "claims": [
+     "VT-REACH"
+    ]
+   }
+  },
+  {
+   "id": "address",
+   "reason": "address",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Vermont law allows a captive to be formed in the state, as legislature.vermont.gov shows.",
+    "claims": [
+     "VT-DOM"
+    ]
+   },
+   "passes": {
+    "text": "Vermont law allows a captive to be formed in the state, as its statute shows.",
+    "claims": [
+     "VT-DOM"
+    ]
+   }
+  },
+  {
+   "id": "figure",
+   "reason": "figure",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Vermont taxes premium on a fronted policy at 3%.",
+    "claims": [
+     "VT-FRONTED"
+    ]
+   },
+   "passes": {
+    "text": "Vermont taxes premium on a fronted policy at 2%.",
+    "claims": [
+     "VT-FRONTED"
+    ]
+   }
+  },
+  {
+   "id": "not_settled",
+   "reason": "not_settled",
+   "states": [
+    "VA"
+   ],
+   "visitor_states": [
+    "VA"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Virginia's tax on a direct purchase is unclear.",
+    "claims": [
+     "VA-DIRECTRATE"
+    ]
+   },
+   "passes": {
+    "text": "Virginia's tax on a direct purchase is not settled.",
+    "claims": [
+     "VA-DIRECTRATE"
+    ]
+   }
+  },
+  {
+   "id": "two_states",
+   "reason": "two_states",
+   "states": [
+    "NH",
+    "VT"
+   ],
+   "visitor_states": [
+    "NH",
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "A statute sets the tax on premium under a fronted policy.",
+    "claims": [
+     "NH-FRONTED",
+     "VT-FRONTED"
+    ]
+   },
+   "passes": {
+    "text": "A statute sets the tax on premium under a fronted policy.",
+    "claims": [
+     "VT-FRONTED"
+    ]
+   }
+  },
+  {
+   "id": "unnamed_state",
+   "reason": "unnamed_state",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Vermont law allows a captive to be formed in the state, and Texas has a law of its own.",
+    "claims": [
+     "VT-DOM"
+    ]
+   },
+   "passes": {
+    "text": "Vermont law allows a captive to be formed in the state, under a law of its own.",
+    "claims": [
+     "VT-DOM"
+    ]
+   }
+  },
+  {
+   "id": "comparing",
+   "reason": "comparing",
+   "states": [
+    "NH",
+    "VT"
+   ],
+   "visitor_states": [
+    "NH",
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "New Hampshire's tax on a fronted policy is lower than Vermont's.",
+    "claims": [
+     "NH-FRONTED"
+    ]
+   },
+   "passes": {
+    "text": "New Hampshire's tax on a fronted policy is set by statute, and so is Vermont's.",
+    "claims": [
+     "NH-FRONTED"
+    ]
+   }
+  },
+  {
+   "id": "barred",
+   "reason": "barred",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [
+    "Quellmoor"
+   ],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Vermont law allows a captive to be formed in the state, as Quellmoor notes.",
+    "claims": [
+     "VT-DOM"
+    ]
+   },
+   "passes": {
+    "text": "Vermont law allows a captive to be formed in the state, as Quellmoot notes.",
+    "claims": [
+     "VT-DOM"
+    ]
+   }
+  },
+  {
+   "id": "label",
+   "reason": "label",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Vermont law allows a captive to be formed in the state (VT-DOM).",
+    "claims": [
+     "VT-DOM"
+    ]
+   },
+   "passes": {
+    "text": "Vermont law allows a captive to be formed in the state.",
+    "claims": [
+     "VT-DOM"
+    ]
+   }
+  },
+  {
+   "id": "length_of_a_sentence",
+   "reason": "length",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "Vermont law allows a captive to be formed in the state, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and th.",
+    "claims": [
+     "VT-DOM"
+    ]
+   },
+   "passes": {
+    "text": "Vermont law allows a captive to be formed in the state, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and the index records it, and t.",
+    "claims": [
+     "VT-DOM"
+    ]
+   }
+  },
+  {
+   "id": "length_of_an_answer",
+   "reason": "length",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 10,
+    "passes": 9
+   },
+   "fails": {
+    "text": "Vermont law allows a captive to be formed in the state.",
+    "claims": [
+     "VT-DOM"
+    ]
+   },
+   "passes": {
+    "text": "Vermont law allows a captive to be formed in the state.",
+    "claims": [
+     "VT-DOM"
+    ]
+   }
+  },
+  {
+   "id": "reach_subject",
+   "reason": "reach_subject",
+   "states": [
+    "VT"
+   ],
+   "visitor_states": [
+    "VT"
+   ],
+   "retrieved": null,
+   "barred_words": [],
+   "position": {
+    "fails": 0,
+    "passes": 0
+   },
+   "fails": {
+    "text": "In Vermont the exemption reaches no insurer licensed in the state.",
+    "claims": [
+     "VT-REACH"
+    ]
+   },
+   "passes": {
+    "text": "In Vermont the tax reaches only insurers not licensed in the state.",
+    "claims": [
+     "VT-REACH"
+    ]
+   }
+  }
+ ]
+}

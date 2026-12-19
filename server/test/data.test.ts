@@ -11,6 +11,9 @@ import { call, connect, DATA, MAIN, MODERN, REPO, sha256, stateFiles } from './h
 import type { Connected } from './helpers.ts';
 
 const files = stateFiles();
+
+/** A claim's link, built here from its state's file name and its id, as ruled: the page is named for the file. */
+const linkOf = (file: string, id: string) => `https://captiveindex.realtech.one/${file.replace(/\.json$/, '')}/#${id.toLowerCase()}`;
 const source = JSON.parse(readFileSync(join(DATA, 'SOURCE.json'), 'utf8'));
 
 /** Compare two objects key by key, so a failure names the field. */
@@ -29,6 +32,13 @@ describe('the data, through every tool', () => {
   });
   after(async () => {
     await c.close();
+  });
+
+  test("every claim has an anchor on its page, by SOURCE.json's own record", () => {
+    // SOURCE.json records that every claim has an anchor on its state's page equal to its id in lower case.
+    assert.equal(source.anchors.with_anchor, source.anchors.claims, 'SOURCE.json anchors');
+    assert.deepEqual(source.anchors.missing, [], 'SOURCE.json anchors missing');
+    assert.equal(source.anchors.claims, files.reduce((a, f) => a + f.doc.page.claims.length, 0), 'anchors counted');
   });
 
   test('there are 51 state files, each listed in SOURCE.json with its claim count', () => {
@@ -74,9 +84,11 @@ describe('the data, through every tool', () => {
         p.claims.forEach((id: string, i: number) => sameFields(v.claims[i], p.lines[id], `get_state ${code} claims[${i}] ${id}`));
         assert.equal(v.sources.length, p.sources.length, `get_state ${code} source count`);
         p.sources.forEach((s: any, i: number) => sameFields(v.sources[i], s, `get_state ${code} sources[${i}]`));
+        assert.deepEqual(Object.keys(v.links ?? {}), p.claims, `get_state ${code} links: not one per claim, in page order`);
+        for (const id of p.claims) assert.equal(v.links[id], linkOf(f.file, id), `get_state ${code} link of ${id}`);
         assert.deepEqual(
           Object.keys(v).sort(),
-          ['checked', 'claims', 'code', 'data_date', 'kinds', 'name', 'resource', 'sources', 'tiers'],
+          ['checked', 'claims', 'code', 'data_date', 'kinds', 'links', 'name', 'resource', 'sources', 'tiers'],
           `get_state ${code} fields`,
         );
       }
@@ -99,6 +111,8 @@ describe('the data, through every tool', () => {
           assert.equal(r.value.data_date, f.doc.meta.date, `get_claim ${id} data_date`);
           assert.deepEqual(r.value.tiers, f.doc.meta.tiers, `get_claim ${id} tiers`);
           sameFields(r.value.claim, line, `get_claim ${id}`);
+          assert.equal(r.value.link, linkOf(f.file, id), `get_claim ${id} link`);
+          assert.deepEqual(Object.keys(r.value).sort(), ['claim', 'data_date', 'link', 'sources', 'state', 'tiers'], `get_claim ${id} fields`);
           assert.equal(r.value.sources.length, cited.length, `get_claim ${id} sources: ${r.value.sources.length} != ${cited.length}`);
           cited.forEach((s: any, i: number) => sameFields(r.value.sources[i], s, `get_claim ${id} sources[${i}]`));
         }

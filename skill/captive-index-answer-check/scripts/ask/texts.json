@@ -1,0 +1,67 @@
+{
+ "legal_line": "Not legal advice. This answer comes only from the index, which assesses and summarizes statutes and regulator guidance as analyzed on the dates shown. It may be incomplete. Confirm information with the appropriate regulator and consult with counsel before acting.",
+ "advice_line": "The index can't tell you what to do. It records what each state's law and regulator say, as read on the dates shown; see [state]'s page. For advice on your situation, speak with counsel.",
+ "declines": {
+  "advice": "The index can't tell you what to do. It records what each state's law and regulator say, as read on the dates shown; see [state]'s page. For advice on your situation, speak with counsel.",
+  "outside_index": "That's outside the index. It covers each state's law on captives of your own, and the charges state law puts on premium, state by state.",
+  "not_a_question": "The index can't answer that. Ask about a state's captive rules, or the charges on premium there.",
+  "no_state": "Which state? The index answers for one state, or two side by side.",
+  "too_many_states": "The index answers for one state, or two side by side. Please name up to two states."
+ },
+ "advice_no_state": {
+  "text": "The index can't tell you what to do. It records what each state's law and regulator say, as read on the dates shown; see the index's state pages. For advice on your situation, speak with counsel.",
+  "link_words": "the index's state pages"
+ },
+ "two_state_preface": "The index doesn't combine two states' rules into one conclusion. Here is what it records for each, side by side.",
+ "cant_answer": "The index can't answer that reliably. See [state]'s page.",
+ "scope": {
+  "line": "The index covers captives of your own. For a group captive, it gives your state's tax if you buy direct, not the captive's type or capital. It doesn't cover risk retention groups.",
+  "terms": [
+   "group captive",
+   "association captive",
+   "industrial insured captive",
+   "sponsored captive",
+   "protected cell",
+   "cell captive",
+   "incorporated cell",
+   "segregated cell",
+   "rent-a-captive",
+   "risk retention",
+   "RRG",
+   "agency captive",
+   "branch captive",
+   "special purpose captive",
+   "series captive",
+   "pooling captive"
+  ]
+ },
+ "states": {
+  "link_words": "The index's state pages",
+  "texts": {
+   "limit_hour": "That's the most questions for one visitor in an hour. Please try again later.",
+   "limit_day": "That's the most questions for one visitor in a day. Please try again later.",
+   "limit_overall": "Ask the index has taken all the questions it answers in a day. Please try again later.",
+   "resting_day": "Ask the index has paused for the day. The index's state pages are still there.",
+   "resting_month": "Ask the index has paused until next month. The index's state pages are still there.",
+   "off": "Ask the index is switched off for now. The index's state pages are still there.",
+   "busy": "Ask the index couldn't get an answer just now. Please try again in a minute.",
+   "error": "Something went wrong, so there's no answer. Please try again.",
+   "too_long": "Please keep the question to 500 characters.",
+   "empty": "Please type a question."
+  }
+ },
+ "index_page": {
+  "sep": " · ",
+  "read": "last read {date}; status: {status}",
+  "no_read": "status: {status}",
+  "gone_address": "Address, no longer live: {url}",
+  "access": "Access: {note}",
+  "document": "{ext}, from {on}",
+  "document_ext": {
+   "pdf": "PDF",
+   "xlsx": "Spreadsheet (XLSX)",
+   "docx": "Word document (DOCX)"
+  },
+  "document_file": "A file"
+ }
+}
