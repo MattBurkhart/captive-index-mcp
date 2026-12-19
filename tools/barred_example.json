@@ -1,0 +1,11 @@
+{
+ "what": "A made-up barred list that stands in for the real one, which is private and never in this repository. SHA-256 hashes of made-up words only; the words are built in tools/test_scan.py from parts, so no file holds them whole.",
+ "matching": "whole words, case-sensitive",
+ "count": 3,
+ "sha256": [
+  "0aee6c1b24fdf603eacec230f1a90edbda3af2fba1d9a6e0b1e73f433b1c1428",
+  "1f241d3fa36dfae141542ae95dfb952eca4a8b196e6f4933f67878c2a5890b0f",
+  "a3f881b9c3d37f964c9bd5e84f9e32b525d3688c14bc4fe8368d21fc6593d7d0"
+ ],
+ "list_sha256": "f6f1bbd9aa8e7262913dad8663785dd8a6fbb94da5958718f642e0dee12ec1b6"
+}

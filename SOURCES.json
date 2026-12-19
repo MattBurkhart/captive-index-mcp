@@ -1,0 +1,338 @@
+{
+ "what": "Where every copied input came from. Each was read from the public repository at the tag below.",
+ "source_repository": "index-retrieval-baseline-public",
+ "source_tag": "v1.1.0",
+ "source_commit": "c466583b205eecda1bfab11dc0fe65867be03046",
+ "files": [
+  {
+   "path": "data/SOURCE.json",
+   "source_path": "data/rag/slices/SOURCE.json",
+   "sha256": "a401e89aa34d70417f7e0de076866fcd4699b0860576c354226e6832037874db",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/alabama.json",
+   "source_path": "data/rag/slices/alabama.json",
+   "sha256": "3113256800bc7c9ed40bdf1933490502f8c2f5179e4e9e8d5062c6652613004c",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/alaska.json",
+   "source_path": "data/rag/slices/alaska.json",
+   "sha256": "dd0c1313797ce4b926e9047ba2a8e5644c4e7dca4ab52c39c69ca48a456fc997",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/arizona.json",
+   "source_path": "data/rag/slices/arizona.json",
+   "sha256": "dce6018d55967fafa4b8f873822345e463a0b6d1d8f7c9b56cb7bee25b8c5f2e",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/arkansas.json",
+   "source_path": "data/rag/slices/arkansas.json",
+   "sha256": "be9ea8b7ed63978e33d412c3103dcedf7bcb8c53f2687be03caaa39156b8f9e7",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/california.json",
+   "source_path": "data/rag/slices/california.json",
+   "sha256": "568aa2f0f01662929457ed8cc30bf79c301dcd2313e6c19e5f250217768af79f",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/colorado.json",
+   "source_path": "data/rag/slices/colorado.json",
+   "sha256": "1cb2b421e66db153b0945f837033cb5d47e73fbe8f1512ce8986158f0c6ec288",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/connecticut.json",
+   "source_path": "data/rag/slices/connecticut.json",
+   "sha256": "b9a07e87d583e4419874554e950b897fa48c658fedffcf0b91b371b42040c562",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/delaware.json",
+   "source_path": "data/rag/slices/delaware.json",
+   "sha256": "9d9ab3d1eeb05edbd0fbe58f2e8cf4883b2d64dd5341913efd880fdbd9aced25",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/district-of-columbia.json",
+   "source_path": "data/rag/slices/district-of-columbia.json",
+   "sha256": "120607c0965a51fa572f7d3ba5711b645a5db02d53edff3e337ffd6a724073fb",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/florida.json",
+   "source_path": "data/rag/slices/florida.json",
+   "sha256": "43f7032cb41c4a3cc2b13d744513f58523c90cb0070b8915f1b149529874b323",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/georgia.json",
+   "source_path": "data/rag/slices/georgia.json",
+   "sha256": "63125d0c13ddbbfd00df8285ba564cb8b6a59cf3bb244c359189f294ad3eea36",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/hawaii.json",
+   "source_path": "data/rag/slices/hawaii.json",
+   "sha256": "787c7a8a3537fedbe1ad1817646ad7cf25230495ad66cf0b87512f593c01c634",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/idaho.json",
+   "source_path": "data/rag/slices/idaho.json",
+   "sha256": "c76fa71513c2b593962ef646a8af640008b4157a5012f4bd3b06501c65fe2385",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/illinois.json",
+   "source_path": "data/rag/slices/illinois.json",
+   "sha256": "9f5314a3a2ed096c21d01a461bb2bf8d487632587bf166489c8b962b41b7ffca",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/indiana.json",
+   "source_path": "data/rag/slices/indiana.json",
+   "sha256": "e81a334bb584910cc9529127be6a363f3e674603739d6c7701cc13cf2686130f",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/iowa.json",
+   "source_path": "data/rag/slices/iowa.json",
+   "sha256": "1bfb5474f9b29619326b58b37b2fbb3e5223c5647b011949255398ff3dc098c9",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/kansas.json",
+   "source_path": "data/rag/slices/kansas.json",
+   "sha256": "7cc141e20999ffcd9fa9562b7e7a715702a1b480c61118f2ef469f63bfea6c89",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/kentucky.json",
+   "source_path": "data/rag/slices/kentucky.json",
+   "sha256": "150e9a71755273af53ae243e806305c76966e066f4dd346f8d2b9b66ebdd7e48",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/louisiana.json",
+   "source_path": "data/rag/slices/louisiana.json",
+   "sha256": "871bfcadd847d6df3f9e1dabdddbb098f32b55a66fe95ed158259ea8b0625e52",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/maine.json",
+   "source_path": "data/rag/slices/maine.json",
+   "sha256": "eebac6ad43c24ef4a047d6b45e2da55886230275d5bd65c57198d0bf181e0fbd",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/maryland.json",
+   "source_path": "data/rag/slices/maryland.json",
+   "sha256": "2453f309b330b55805cd996d8db4a90b9f7fd1fcdb311e1b70e2fac73965fe58",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/massachusetts.json",
+   "source_path": "data/rag/slices/massachusetts.json",
+   "sha256": "6774c2aea8720ab32b47dc1e6707232474506c984d8bd0e556bf6e7c34b4f295",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/michigan.json",
+   "source_path": "data/rag/slices/michigan.json",
+   "sha256": "7f92bc42f28181b5eb4cfa3c14a31655a0550dfe57fd817347599c0906e8f4b9",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/minnesota.json",
+   "source_path": "data/rag/slices/minnesota.json",
+   "sha256": "e3794b35c3266f86c1d119a5c9f0a8530cf28604af9f5e42974cc8108abf1bf0",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/mississippi.json",
+   "source_path": "data/rag/slices/mississippi.json",
+   "sha256": "effb08bd529416d8317f90c7a1383358ab9353ba077ddda4251fccbf908c1d70",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/missouri.json",
+   "source_path": "data/rag/slices/missouri.json",
+   "sha256": "d25fc47bb7fe24f667cd0e08b1d17d04fd6ef6d3d6a0669f811218859e92fda2",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/montana.json",
+   "source_path": "data/rag/slices/montana.json",
+   "sha256": "72a07987a78547e23b89fde2b8fd92c7219dc12997761b20bfa61b7fe1839f09",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/nebraska.json",
+   "source_path": "data/rag/slices/nebraska.json",
+   "sha256": "c1e90e8383ca83bddcc73095ccc5d503b1095a86a33e767a33ad4b50e360c20b",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/nevada.json",
+   "source_path": "data/rag/slices/nevada.json",
+   "sha256": "728379ce61c6693c02abbbdf6d292f2b33ea9fbfd234e91241f64156e4f0c3f4",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/new-hampshire.json",
+   "source_path": "data/rag/slices/new-hampshire.json",
+   "sha256": "8725a39cd5fe4d37cbd34574d23c010265b75e2b6b068fb633981bf2b8818264",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/new-jersey.json",
+   "source_path": "data/rag/slices/new-jersey.json",
+   "sha256": "33df2f6b5778990457c4b6a4465dd2a4c31347cf2215caa98fcc7fb5b8ffc3ec",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/new-mexico.json",
+   "source_path": "data/rag/slices/new-mexico.json",
+   "sha256": "89b0b823c17a685f76706ced999c1595d4dce4fab471c0ca69e2f7083364a294",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/new-york.json",
+   "source_path": "data/rag/slices/new-york.json",
+   "sha256": "c066ac3ec82a76cb6984ee027dea93ead4ffc551dc030088c9c862b03e74f877",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/north-carolina.json",
+   "source_path": "data/rag/slices/north-carolina.json",
+   "sha256": "0dc6658f91bcd4be02a85dec385b6614492eab08a8e4d15ce5796a26f5904dd7",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/north-dakota.json",
+   "source_path": "data/rag/slices/north-dakota.json",
+   "sha256": "31f5fba142ccdd6fe0111bf31963cb43ebf40a5909673ac01e98144f1798081c",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/ohio.json",
+   "source_path": "data/rag/slices/ohio.json",
+   "sha256": "ddc7aa93ae7ae8e02c930dcccfd8b931df55a2184cc1e5bc23bbfa5a526dc655",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/oklahoma.json",
+   "source_path": "data/rag/slices/oklahoma.json",
+   "sha256": "0011f26e0f8af4e686ebd801be566a6e8cc9b0cbf12c7c48a8db90a74a2be8b3",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/oregon.json",
+   "source_path": "data/rag/slices/oregon.json",
+   "sha256": "af9a069106b3fc39f2637b88d3fa7df482c5a0ce396723cc99bf0b99cb5cc222",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/pennsylvania.json",
+   "source_path": "data/rag/slices/pennsylvania.json",
+   "sha256": "3a84d03715de44b3a0c8742394f00d96c7383ba1bd9de4128082ba83caed2337",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/rhode-island.json",
+   "source_path": "data/rag/slices/rhode-island.json",
+   "sha256": "3a912fcbfd5daea3fd324ad382a98bfa6aa7f5d89959a065e64fa6c3668bed1f",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/south-carolina.json",
+   "source_path": "data/rag/slices/south-carolina.json",
+   "sha256": "92a333c473dc603535de2ffc839fa27b1452e4dacd560590289c0ff923f16a19",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/south-dakota.json",
+   "source_path": "data/rag/slices/south-dakota.json",
+   "sha256": "8f7ea20d74a26c01b32cba932e6bfce1eb71d5b10434060244d2b38de37400eb",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/tennessee.json",
+   "source_path": "data/rag/slices/tennessee.json",
+   "sha256": "de7c315f6798657bd993f438e853147bfac34057240c78805e6f558c507a1ab4",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/texas.json",
+   "source_path": "data/rag/slices/texas.json",
+   "sha256": "13bdecc043aaa162d927254d5c42e97ff39d121cd57ce73a3f90d02b41bfba8e",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/utah.json",
+   "source_path": "data/rag/slices/utah.json",
+   "sha256": "8d31ee9074de559ed3d978714a9678403b1f3bcc67f20657fafe514fba788f42",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/vermont.json",
+   "source_path": "data/rag/slices/vermont.json",
+   "sha256": "e9e1da170afbf157499891df6af1a249b1cbee4af0325f1f184cd82094fc8b04",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/virginia.json",
+   "source_path": "data/rag/slices/virginia.json",
+   "sha256": "48e12e925b30cf582ca8fbabfba728d717de0ad4d9c34bd1ae7d5b5789306a91",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/washington.json",
+   "source_path": "data/rag/slices/washington.json",
+   "sha256": "46a0baafa3889593d36f41710d6e658862e8304171b82fe9147d8c8e909f7c8c",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/west-virginia.json",
+   "source_path": "data/rag/slices/west-virginia.json",
+   "sha256": "ae29f7f6ba0e39ea2e4eccff7e9dddf0785050d5ef8e7c9c9d857029b3843e48",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/wisconsin.json",
+   "source_path": "data/rag/slices/wisconsin.json",
+   "sha256": "ea299d0ee5df297eaba2e5c00ea68f386f993e15e5d6ac3456f26fde6c6eadbb",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "data/wyoming.json",
+   "source_path": "data/rag/slices/wyoming.json",
+   "sha256": "999f59b4c9b57ed31e6ee2c995dcf0d42bf927a5ab7d58bea7942caaa3f6d9b4",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "reference/ask_states.py",
+   "source_path": "baseline/vendor/ask_states.py",
+   "sha256": "b755d496a844735955cf4464f4ff7cfb4c77933e16fa52e7b310a1000af819e5",
+   "copied": "byte for byte"
+  },
+  {
+   "path": "reference/public_questions.json",
+   "source_path": "data/public/questions.json",
+   "sha256": "cf03a2db0ee1e02303c81adc6f3e9cd83dee5cea53c00f70c556005ea55d7628",
+   "copied": "derived: question texts and states only"
+  },
+  {
+   "path": "reference/public_questions.json",
+   "source_path": "data/rag/questions_new.json",
+   "sha256": "8a4e3102465717f54f12f69004b21b4dce95edf0c22913442e51f1639d0ac87a",
+   "copied": "derived: question texts and states only"
+  }
+ ]
+}

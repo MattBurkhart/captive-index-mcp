@@ -1,0 +1,26 @@
+{
+  "name": "captive-index-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A read-only MCP server over the State Captive Index's public claims.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc -p .",
+    "test": "node --test \"test/*.test.ts\"",
+    "scan": "python3 -I -B ../tools/scan.py && python3 -I -B -m unittest discover -s ../tools -p \"test_*.py\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}
