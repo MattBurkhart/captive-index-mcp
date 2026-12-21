@@ -227,6 +227,14 @@ class TheSkillFile(unittest.TestCase):
                       f"{contract.MAX_SENTENCES} sentences.", text, "SKILL.md's limits are not the check's")
         self.assertIn(f"about {words[states.MAX_STATES]} states at most", text, "SKILL.md's state limit is not the finder's")
 
+    def test_section_5_says_to_write_nothing_of_its_own_about_the_law(self):
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        heading = "## 5. Show only what passes\n"
+        self.assertIn(heading, text, "SKILL.md has no section 5")
+        section = text.split(heading, 1)[1].split("\n## ", 1)[0]
+        rule = "Write no sentence of your own about the law, anywhere in the answer"
+        self.assertIn(rule, section, f'section 5 of SKILL.md lacks the rule: "{rule}"')
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -55,6 +55,7 @@ If the output says `refused`, fix what it names and run it again.
 
 ## 5. Show only what passes
 
+- Write no sentence of your own about the law, anywhere in the answer: no lead-in, no summary, and no "yes" or "no" outside a checked sentence. Besides the sentences in `shown` and their links, write only short lines about the check and the data: how many sentences passed, the line on the list, the dates the claims were read, and the closing line below.
 - Show the sentences in `shown`, in their order, **word for word**. Rewording a sentence after the check means it is no longer the sentence that was checked.
 - After each, you may give the link of the claim it cites, from `get_state` or `get_claim`.
 - Don't show a sentence from `dropped`. You may redraft it and run the check again.
