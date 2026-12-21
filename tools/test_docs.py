@@ -1,8 +1,9 @@
 """Tests of the repository's documents and its GitHub workflow: they must say what the code and the files do.
 
-- docs/demo.md: each question is one of the made-up public questions, with the states recorded for it; each sample
-  draft, run through the skill's script, gets the result the demo quotes; and the question it can't answer touches
-  nothing in its state's file.
+- docs/demo.md: each question is one of the made-up public questions, with the states recorded for it; questions 1
+  and 2's sample drafts, run through the skill's script, get the result the demo quotes; question 3 names three
+  states, and the reference finder declines it for too many; and the section on a draft the check drops quotes what
+  the script makes of question 2's draft.
 - README.md: its sections; its tool table against the server's tools; its Claude Desktop and Claude Code blocks
   against the server's entry point and the skill's folder; its data date and states against the files; the license.
 - .github/workflows/test.yml: every job on Linux, Node.js 26, every suite run, no step allowed to fail quietly.
@@ -50,46 +51,79 @@ def code_blocks(text, lang):
     return re.findall(rf"^```{lang}\n(.*?)^```$", text, flags=re.M | re.S)
 
 
-class TheDemo(unittest.TestCase):
-    QUESTIONS = sections(DEMO, "Question ")
+def own(body):
+    """A section's own text: up to the next `## ` heading."""
+    return body.split("\n## ", 1)[0]
 
-    def test_three_questions_one_state_two_states_and_one_it_cant_answer(self):
+
+def asked(body):
+    return re.findall(r"^> (.+)$", body, flags=re.M)
+
+
+def run_finder(texts):
+    """The reference finder's [states, decline] for each text, as the finder's own tests run it."""
+    r = subprocess.run([sys.executable, "-I", "-B", str(REPO / "reference" / "run_finder.py")],
+                       input=json.dumps({"texts": texts}), capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)["results"]
+
+
+class TheDemo(unittest.TestCase):
+    QUESTIONS = {h: own(b) for h, b in sections(DEMO, "Question ").items()}
+    Q1, Q2, Q3 = "Question 1: one state", "Question 2: two states", "Question 3: three states"
+    DROPS = "A draft the check drops"
+
+    def test_three_questions_one_state_two_states_and_three_states(self):
         self.assertEqual([h.split(": ", 1)[1] for h in self.QUESTIONS],
-                         ["one state", "two states", "one the index can't answer"], "the demo's three questions")
+                         ["one state", "two states", "three states"], "the demo's three questions")
 
     def test_each_question_is_a_made_up_public_question(self):
         for heading, body in self.QUESTIONS.items():
-            asked = re.findall(r"^> (.+)$", body, flags=re.M)
-            self.assertEqual(len(asked), 1, f"{heading}: not one question to type")
-            self.assertIn(asked[0], PUBLIC, f"{heading}: not one of the made-up public questions")
-            draft = json.loads(code_blocks(body, "json")[0])
-            self.assertEqual(draft["question"], asked[0], f"{heading}: its draft is for another question")
-            self.assertEqual(sorted(draft["states"]), PUBLIC[asked[0]], f"{heading}: not the states recorded for it")
-        counts = [len(PUBLIC[re.findall(r"^> (.+)$", b, flags=re.M)[0]]) for b in self.QUESTIONS.values()]
-        self.assertEqual(counts[:2], [1, 2], "the first two questions are not about one state and two")
+            q = asked(body)
+            self.assertEqual(len(q), 1, f"{heading}: not one question to type")
+            self.assertIn(q[0], PUBLIC, f"{heading}: not one of the made-up public questions")
+            for block in code_blocks(body, "json"):
+                draft = json.loads(block)
+                self.assertEqual(draft["question"], q[0], f"{heading}: its draft is for another question")
+                self.assertEqual(sorted(draft["states"]), PUBLIC[q[0]], f"{heading}: not the states recorded for it")
+        counts = [len(PUBLIC[asked(b)[0]]) for b in self.QUESTIONS.values()]
+        self.assertEqual(counts, [1, 2, 3], f"the questions are about {counts} states, not one, two and three")
 
     def test_each_sample_draft_gets_the_result_the_demo_quotes(self):
-        for heading, body in self.QUESTIONS.items():
+        for heading in (self.Q1, self.Q2):
+            body = self.QUESTIONS[heading]
             blocks = code_blocks(body, "json")
             self.assertEqual(len(blocks), 1, f"demo {heading}: not one sample draft")
-            code, out = run_check(json.loads(blocks[0]))
-            self.assertEqual(code, 0, f"demo {heading}: the skill's script refused its draft: {out.get('refused')}")
-            said = re.findall(r"^The check says: `(.+?)`\.$", body, flags=re.M)
-            self.assertEqual(said, [out["summary"]], f"demo {heading}: the demo says {said}; the check says {out['summary']}")
-            line = re.findall(r"^Dropped for: (.+)\.$", body, flags=re.M)
-            said_reasons = set(re.findall(r"`(\w+)`", line[0])) if line else set()
-            self.assertLessEqual(said_reasons, REASONS, f"demo {heading}: names a reason the check doesn't have")
-            got = {r for d in out["dropped"] for r in d["reasons"]}
-            self.assertEqual(said_reasons, got,
-                             f"demo {heading}: the demo says dropped for {sorted(said_reasons)}; the check says {sorted(got)}")
+            self.assert_quotes(f"demo {heading}", body, json.loads(blocks[0]))
+        q3 = self.QUESTIONS[self.Q3]
+        self.assertEqual(code_blocks(q3, "json"), [], f"demo {self.Q3}: it has a sample draft")
+        self.assertNotIn("The check says:", q3, f"demo {self.Q3}: it quotes a check, but no check is run")
 
-    def test_the_question_it_cant_answer_touches_nothing_in_its_states_file(self):
-        body = self.QUESTIONS["Question 3: one the index can't answer"]
-        (code,) = PUBLIC[re.findall(r"^> (.+)$", body, flags=re.M)[0]]
-        name = {"MT": "montana"}[code]
-        text = (REPO / "data" / f"{name}.json").read_text(encoding="utf-8").lower()
-        for word in ("speed", "interstate", "miles per hour"):
-            self.assertNotIn(word, text, f"the index's file for {code} holds '{word}', so the demo's third question may be answerable")
+    def test_question_3_is_declined_for_too_many_states(self):
+        body = self.QUESTIONS[self.Q3]
+        (got,) = run_finder(asked(body))
+        self.assertEqual(got, [["AZ", "MO", "VT"], "too_many_states"],
+                         f"the reference finder gives question 3 {got}, not ['AZ', 'MO', 'VT'] with too_many_states")
+        self.assertIn("`too_many_states`", body, "the demo's question 3 doesn't name the decline too_many_states")
+
+    def test_the_dropped_draft_section_quotes_the_scripts_output(self):
+        body = own(sections(DEMO, self.DROPS)[self.DROPS])
+        self.assertEqual(code_blocks(body, "json"), [], f"demo {self.DROPS}: it holds a draft of its own")
+        self.assertIn("question 2's sample draft", body, f"demo {self.DROPS}: it doesn't point to question 2's draft")
+        draft = json.loads(code_blocks(self.QUESTIONS[self.Q2], "json")[0])
+        self.assert_quotes(f"demo {self.DROPS}", body, draft)
+
+    def assert_quotes(self, where, body, draft):
+        """The body's "The check says:" and "Dropped for:" lines are what the skill's script makes of the draft."""
+        code, out = run_check(draft)
+        self.assertEqual(code, 0, f"{where}: the skill's script refused its draft: {out.get('refused')}")
+        said = re.findall(r"^The check says: `(.+?)`\.$", body, flags=re.M)
+        self.assertEqual(said, [out["summary"]], f"{where}: the demo says {said}; the check says {out['summary']}")
+        line = re.findall(r"^Dropped for: (.+)\.$", body, flags=re.M)
+        said_reasons = set(re.findall(r"`(\w+)`", line[0])) if line else set()
+        self.assertLessEqual(said_reasons, REASONS, f"{where}: names a reason the check doesn't have")
+        got = {r for d in out["dropped"] for r in d["reasons"]}
+        self.assertEqual(said_reasons, got,
+                         f"{where}: the demo says dropped for {sorted(said_reasons)}; the check says {sorted(got)}")
 
 
 class TheReadme(unittest.TestCase):

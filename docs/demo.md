@@ -1,6 +1,6 @@
 # The demo
 
-Three questions, each one of the index's made-up public practice questions: one about one state, one about two, and one the index can't answer. For each: what to type, what to click, and what should be seen.
+Three questions, each one of the index's made-up public practice questions: one about one state, one about two, and one that names three, which is more than the index answers about in one question. For each: what to type, what to click, and what should be seen.
 
 The demo runs in Claude Code, in a terminal or in the Code tab of the Claude desktop app, with the server and the skill installed as the README says. Claude's own wording will differ from run to run. The sample drafts below show what the check does with a draft like Claude's, and a test runs each of them through the skill's script, so what this page says the check does is what it does.
 
@@ -69,33 +69,29 @@ Dropped for: `two_states`.
 
 4. Claude shows only the first two sentences, each with its link. The third is not shown: it cites both states' claims in one sentence, and the index never sets two states side by side.
 
-## Question 3: one the index can't answer
+## Question 3: three states
 
 Type:
 
-> What is the speed limit on rural interstates in Montana?
+> For Missouri, Vermont and Arizona: was a separate fire insurance tax found in the first, and which insurers does the direct tax reach in the second?
 
 What should be seen:
 
-1. `find_states` returns Montana (`MT`): the question names a state.
-2. Claude calls `get_state` for Montana. Its claims are about captive law, premium taxes and the charges beside them; none is about speed limits.
-3. Claude says the index doesn't answer this, and doesn't answer from what it knows elsewhere. If a draft gave a speed limit anyway, the check would drop it, because its figure is in no claim it cites:
+1. `find_states` returns Arizona (`AZ`), Missouri (`MO`) and Vermont (`VT`), with the decline `too_many_states`. The limit of two states is in the finder's code, the same as the index's Ask page.
+2. Claude says the index answers about two states at most in one question, asks which two you mean, and stops. It reads no claims, drafts nothing and runs no check.
 
-```json
-{
-  "question": "What is the speed limit on rural interstates in Montana?",
-  "states": ["MT"],
-  "sentences": [
-    {"text": "The speed limit on rural interstates in Montana is 80 miles per hour.", "claims": ["MT-DOM"]}
-  ]
-}
-```
+## A draft the check drops
 
-The check says: `0 of 1 sentences pass`.
+This draft is written to break a rule on purpose: its third sentence sets the two states side by side. It is question 2's sample draft, above.
 
-Dropped for: `figure`.
+1. Paste question 2's sample draft into the session. Ask Claude to save it as a file exactly as written, run the skill's script on it, and show the output as is.
+2. The output's summary, and the reason the third sentence is dropped:
 
-4. Nothing from the draft is shown. Claude may point to Montana's page on the index's site for what the index does cover.
+The check says: `2 of 3 sentences pass`.
+
+Dropped for: `two_states`.
+
+3. The first two sentences are in `shown`. The third is in `dropped`: it cites both states' claims in one sentence, and the index never sets two states side by side.
 
 ## After recording
 
