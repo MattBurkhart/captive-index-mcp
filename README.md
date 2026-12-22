@@ -1,9 +1,17 @@
 # captive-index-mcp
 
+[![tests](https://github.com/MattBurkhart/captive-index-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/MattBurkhart/captive-index-mcp/actions/workflows/test.yml)
+
 Answers about US states' captive insurance law and premium taxes, from the State Captive Index's public claims, for Claude or any [MCP](https://modelcontextprotocol.io) client. It has two parts:
 
 1. **A read-only MCP server** over the index's public state files, pinned at one release. It runs on your own machine, over stdio.
 2. **A Claude skill**, `captive-index-answer-check`, that holds every sentence of a drafted answer to the index's own sentence check before anything is shown.
+
+## The video
+
+[![The demo video: an MCP server and a Claude skill](docs/video_thumbnail.jpg)](https://www.youtube.com/watch?v=Xd-S1y9e778)
+
+An 8-minute walkthrough in Claude Code: the server's four tools, the skill called by name, a question about one state, a question the finder declines, a draft the check drops, and what the check doesn't prove.
 
 ## The rule
 
@@ -93,7 +101,9 @@ cp -R /absolute/path/to/captive-index-mcp/skill/captive-index-answer-check ~/.cl
 
 In Claude Code, `/skills` should then list `captive-index-answer-check`. If it doesn't, run `/reload-skills`.
 
-`docs/demo.md` is a short demo: three questions, what to type and what should be seen.
+To use it, type `/captive-index-answer-check`, then ask your question. Calling the skill by name makes its steps, and its check, the ones Claude follows. Without the skill, Claude can still call the server's tools, but nothing checks what it writes.
+
+`docs/demo.md` is a short demo: three questions, what to type and what should be seen. The video shows the first and the third, and the draft the check drops.
 
 ## The tests
 
@@ -111,7 +121,7 @@ npm run docs
 - **Read-only:** the server runs in a read-only copy of this folder, under Node's permission model with no write and no network allowed (and, on macOS, inside `sandbox-exec` as well). Every tool must still answer for every state and claim, and no file may change. The test first proves the block: it listens on a loopback port of its own, shows a script outside the block can reach it, and shows the same script inside is denied by Node. Node's permission model blocks the network only from the version `engines` names; on an older Node.js the test fails and says why. It is never skipped.
 - **The skill:** every one of the check's fixtures, through the skill's script and through the copied check directly, gives the same verdict, and both equal what Ask's own files give (`skill/tests/expected.json`). Without a list, the output says the public-text check had no list; with the made-up list, a planted word is withheld.
 - **The scan:** no file holds a working-record label, a working paper's name, an account identifier, or a word from the barred list. The list in `tools/barred_example.json` is made up, and holds hashes only. The real list is private and is checked outside this repository.
-- **The documents:** the demo's questions are made-up public questions, and each sample draft in it gets, from the skill's script, the result the demo says. This README's install blocks, tool table and data date match the code and the files, and the GitHub workflow runs every suite on Linux with Node.js 26.
+- **The documents:** the demo's questions are made-up public questions, and each sample draft in it gets, from the skill's script, the result the demo says. This README's install blocks, tool table and data date match the code and the files; it and the demo give the same video link, and the skill's command by the name in its `SKILL.md`; and the GitHub workflow runs every suite on Linux with Node.js 26.
 
 No test makes a network call or calls a model. `.github/workflows/test.yml` runs them all on GitHub at every push.
 
@@ -123,6 +133,16 @@ No test makes a network call or calls a model. `.github/workflows/test.yml` runs
 - **That the server passes the official MCP conformance suite.** The suite tests servers over HTTP; this server speaks stdio only, so it hasn't been run against it. The protocol test above covers both revisions over stdio.
 - **Legal or tax advice.** It isn't any. It reports what the index's public claims say, as read on the dates they show.
 
+## How it was built
+
+With Claude Code, in three stages: the server and its tests, then the skill, then these documents and the GitHub workflow. Each stage had a written brief before any code was written. Each stage's commit was checked by a separate reviewer session, on Linux, and approved by me before the next began. Each new check came with a control: a planted fault it had to catch, for a reason written down first.
+
+Two fixes came from recording the demo: the skill now writes nothing of its own about the law beyond the checked sentences, and the demo gained a question that names three states.
+
+## What's next
+
+This is the first half of the build. It runs on one machine, and nothing here counts its use. Next: the same server hosted, with sign-in and a scope for each tool, every call logged, and a cap on spending; a second skill; and both skills measured on frozen question sets, against bars set before any run.
+
 ## The data
 
 The state files are the State Captive Index's public files for 50 states and the District of Columbia, dated 2026-12-16. They are copied byte for byte from the public baseline repository `index-retrieval-baseline-public`, at its tag `v1.1.0`, which pins them as the index's Ask page does. `data/SOURCE.json` records where they came from and their hashes, and `SOURCES.json` records every file this repository copied, with its source and SHA-256.
@@ -133,7 +153,7 @@ The state files are the State Captive Index's public files for 50 states and the
 - `data/`: the index's public state files, their source record and `SHA256SUMS`.
 - `reference/`: Ask's state finder in Python, and the made-up public questions, for the finder's test only.
 - `skill/`: the skill, and its tests with the check's fixtures.
-- `docs/`: the demo.
+- `docs/`: the demo, and the video's thumbnail.
 - `tools/`: the scan, and the tests of the scan and of these documents.
 - `SOURCES.json`: where every copied file came from, with its SHA-256.
 

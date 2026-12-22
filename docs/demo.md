@@ -2,13 +2,16 @@
 
 Three questions, each one of the index's made-up public practice questions: one about one state, one about two, and one that names three, which is more than the index answers about in one question. For each: what to type, what to click, and what should be seen.
 
+The video shows question 1, question 3 and the draft the check drops: <https://www.youtube.com/watch?v=Xd-S1y9e778>
+
 The demo runs in Claude Code, in a terminal or in the Code tab of the Claude desktop app, with the server and the skill installed as the README says. Claude's own wording will differ from run to run. The sample drafts below show what the check does with a draft like Claude's, and a test runs each of them through the skill's script, so what this page says the check does is what it does.
 
-## Before recording
+## Before you start
 
 1. Open a new Claude Code session in an empty folder.
 2. Type `/mcp`. It should list `captive-index` as connected, with four tools: `list_states`, `get_state`, `get_claim` and `find_states`.
 3. Type `/skills`. It should list `captive-index-answer-check`.
+4. Type `/captive-index-answer-check`. Claude says what it will do: read the claims, draft an answer, run the check, and show only the sentences that pass.
 
 When Claude asks to use a tool or to run a command, read what it asks, then allow it. Expand a tool call to show what it returned.
 
@@ -93,6 +96,6 @@ Dropped for: `two_states`.
 
 3. The first two sentences are in `shown`. The third is in `dropped`: it cites both states' claims in one sentence, and the index never sets two states side by side.
 
-## After recording
+## A note on the answers
 
-None of the three answers is legal or tax advice, and each comes only from the index's public claims, as read on the dates they show.
+Nothing shown in this demo is legal or tax advice. Each answer comes only from the index's public claims, as read on the dates they show.

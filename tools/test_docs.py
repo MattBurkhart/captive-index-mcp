@@ -6,6 +6,9 @@
   the script makes of question 2's draft.
 - README.md: its sections; its tool table against the server's tools; its Claude Desktop and Claude Code blocks
   against the server's entry point and the skill's folder; its data date and states against the files; the license.
+- The video and the skill's command: README.md and docs/demo.md each hold one video address, the same one, and the
+  README's "The video" section links docs/video_thumbnail.jpg, a JPEG, to it; the skill's name in SKILL.md's front
+  matter is its folder's, and the README's Claude Code part and the demo's "Before you start" both give `/<name>`.
 - .github/workflows/test.yml: every job on Linux, Node.js 26, every suite run, no step allowed to fail quietly.
 
 The workflow runs only on GitHub; here its text is checked, not its run.
@@ -129,7 +132,8 @@ class TheDemo(unittest.TestCase):
 class TheReadme(unittest.TestCase):
     def test_its_sections(self):
         heads = re.findall(r"^## (.+)$", README, flags=re.M)
-        for h in ["The rule", "The tools", "The skill", "Install", "The tests", "What it doesn't prove", "The data", "License"]:
+        for h in ["The video", "The rule", "The tools", "The skill", "Install", "The tests", "What it doesn't prove",
+                  "How it was built", "What's next", "The data", "License"]:
             self.assertIn(h, heads, f"README has no section '{h}'")
 
     def test_its_tool_table_is_the_servers_tools(self):
@@ -196,6 +200,39 @@ class TheReadme(unittest.TestCase):
         self.assertTrue(lic.read_text(encoding="utf-8").startswith("MIT License\n"), "LICENSE is not the MIT license")
         self.assertIn("The code is MIT (see `LICENSE`).", README, "README doesn't name the LICENSE")
         self.assertIn("The data's terms are set when the index is released.", README, "README: the data's terms")
+
+
+class TheLinksToTheVideoAndTheSkill(unittest.TestCase):
+    VIDEO = re.compile(r"https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}(?![A-Za-z0-9_-])")
+    THUMBNAIL = "docs/video_thumbnail.jpg"
+
+    def test_the_videos_link(self):
+        in_readme, in_demo = self.VIDEO.findall(README), self.VIDEO.findall(DEMO)
+        self.assertEqual(len(in_readme), 1, f"README holds {len(in_readme)} video addresses, not one")
+        self.assertEqual(len(in_demo), 1, f"docs/demo.md holds {len(in_demo)} video addresses, not one")
+        self.assertEqual(in_readme, in_demo, "README and docs/demo.md give different video addresses")
+        body = own(sections(README, "The video")["The video"])
+        links = re.findall(r"\[!\[[^\]]*\]\(([^)\s]+)\)\]\(([^)\s]+)\)", body)
+        self.assertIn((self.THUMBNAIL, in_readme[0]), links,
+                      f"README's The video: no image link from {self.THUMBNAIL} to the video")
+        thumb = REPO / self.THUMBNAIL
+        self.assertTrue(thumb.is_file(), f"{self.THUMBNAIL} is missing")
+        self.assertEqual(thumb.read_bytes()[:3], b"\xff\xd8\xff", f"{self.THUMBNAIL} is not a JPEG")
+
+    def test_the_skills_command(self):
+        front = re.match(r"---\n(.*?)\n---\n", (SKILL / "SKILL.md").read_text(encoding="utf-8"), flags=re.S)
+        self.assertIsNotNone(front, "SKILL.md has no front matter")
+        names = re.findall(r"^name:\s*(\S+)\s*$", front.group(1), flags=re.M)
+        self.assertEqual(len(names), 1, "SKILL.md's front matter: not one name")
+        name = names[0]
+        self.assertEqual(name, SKILL.name, f"the skill's name is {name}; its folder is {SKILL.name}")
+        command = f"`/{name}`"
+        part = README.split("### Claude Code", 1)[1].split("\n## ", 1)[0]
+        self.assertIn(command, part, f"README's Claude Code part doesn't give the command {command}")
+        start = sections(DEMO, "Before you start")
+        self.assertIn("Before you start", start, "docs/demo.md has no section 'Before you start'")
+        self.assertIn(command, own(start["Before you start"]),
+                      f"docs/demo.md's Before you start doesn't give the command {command}")
 
 
 class TheWorkflow(unittest.TestCase):
